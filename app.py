@@ -166,11 +166,12 @@ with tab3:
 
     st.divider()
     st.subheader("Estimasi Pencapaian Target Tabungan")
-    tc1, tc2 = st.columns(2)
-    target_tabungan = tc1.number_input("Target Tabungan (Rp)", min_value=0.0, step=50000.0, value=500000.0)
+    tc1, tc2, tc3 = st.columns(3)
+    target_tabungan = tc1.number_input("Target Tabungan (Rp)", min_value=0.0, step=50000.0, value=650000.0)
     setoran_rutin = tc2.number_input("Rencana Setoran Rutin per Periode (Rp)", min_value=0.0, step=10000.0, value=50000.0)
+    satuan_periode = tc3.selectbox("Durasi 1 Periode", ["Harian", "Mingguan", "Bulanan"], index=1)
 
-    estimasi = hitung_estimasi_tabungan(ringkasan["saldo"], target_tabungan, setoran_rutin)
+    estimasi = hitung_estimasi_tabungan(ringkasan["saldo"], target_tabungan, setoran_rutin, satuan_periode)
     if not estimasi["valid"]:
         st.error(estimasi["pesan"])
     else:
