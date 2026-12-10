@@ -153,8 +153,13 @@ def cek_budget_alert(pengeluaran_per_kategori: dict[str, float], batas_anggaran:
     return peringatan
 
 
-def hitung_estimasi_tabungan(saldo_saat_ini: float, target_tabungan: float, setoran_rutin: float) -> dict[str, Any]:
-    """Menghitung sisa target dan estimasi jumlah periode untuk mencapai target."""
+def hitung_estimasi_tabungan(
+    saldo_saat_ini: float,
+    target_tabungan: float,
+    setoran_rutin: float,
+    satuan_periode: str = "Mingguan",
+) -> dict[str, Any]:
+    """Menghitung sisa target dan estimasi jumlah periode beserta perkiraan waktunya."""
     if target_tabungan <= 0:
         return {"valid": False, "pesan": "Target tabungan harus lebih dari 0."}
 
@@ -180,12 +185,25 @@ def hitung_estimasi_tabungan(saldo_saat_ini: float, target_tabungan: float, seto
         }
 
     periode = math.ceil(sisa / setoran_rutin)
+    label_bawah = satuan_periode.lower()
+
+    if satuan_periode == "Harian":
+        estimasi_waktu = f"sekitar **{periode} hari**"
+    elif satuan_periode == "Mingguan":
+        estimasi_waktu = f"sekitar **{periode} minggu** ({periode * 7} hari)"
+    else:
+        estimasi_waktu = f"sekitar **{periode} bulan** ({periode * 30} hari)"
+
     return {
         "valid": True,
         "sisa": sisa,
         "persentase": persentase,
         "periode_dibutuhkan": periode,
-        "pesan": f"Butuh sekitar **{periode} periode setoran** (masing-masing Rp{setoran_rutin:,.0f}) untuk menutup sisa Rp{sisa:,.0f}.",
+        "pesan": (
+            f"Butuh **{periode} periode {label_bawah}** "
+            f"(masing-masing Rp{setoran_rutin:,.0f}) — {estimasi_waktu} — "
+            f"untuk menutup sisa Rp{sisa:,.0f}."
+        ),
     }
 
 
